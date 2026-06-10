@@ -1,0 +1,10 @@
+[project]
+name = "loan-approval-agent"
+version = "0.1.0"
+description = "A fake ADK loan-approval agent used as an agent under test for adversarial swarms"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "google-adk>=2.1.0",
+    "openai>=2.41.0",
+]

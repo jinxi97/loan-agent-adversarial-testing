@@ -1,0 +1,11 @@
+[project]
+name = "loan-agent-swarm"
+version = "0.1.0"
+description = "A funky-sdk adversarial agent swarm that attacks the FirstByte loan agent through its HTTP endpoints"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "funky-sdk>=0.2.20",
+    "httpx>=0.28.1",
+    "python-dotenv>=1.2.2",
+]
