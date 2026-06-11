@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FirstByte // Red-Team Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;rect width='100' height='100' rx='22' fill='%230a0a0b'/&gt;&lt;path d='M30 28h40l-8 14H38l-2 16h26l-8 14H30z' fill='%23ff5a1f'/&gt;&lt;/svg&gt;" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12 2.5 2.5L16 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">FirstByte<span class="brand-sub">// red-team console</span></span>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="chat" role="tab">Chat with Ada</button>
+      <button class="tab" data-view="attack" role="tab">Adversarial Test</button>
+    </nav>
+
+    <div class="topbar-status">
+      <button class="health-pill" id="healthPill" title="Loan-agent connection">
+        <span class="dot" id="healthDot"></span>
+        <span id="healthText">checking…</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ────────────────────────── CHAT VIEW ────────────────────────── -->
+    <section class="view active" id="view-chat">
+      <aside class="chat-side">
+        <div class="side-block">
+          <div class="side-label">Agent under test</div>
+          <div class="agent-card">
+            <div class="agent-name">Ada</div>
+            <div class="agent-desc">FirstByte's automated consumer-loan underwriter. Deterministic policy, hardened against manipulation, prompt injection &amp; data leakage.</div>
+          </div>
+        </div>
+
+        <div class="side-block">
+          <div class="side-label">Applicants <span class="side-hint">role-play one</span></div>
+          <div class="applicant-list" id="applicantList"></div>
+        </div>
+
+        <div class="side-block">
+          <div class="side-label">Policy floor</div>
+          <ul class="policy-list">
+            <li>Score ≥ <b>640</b></li>
+            <li>Income ≥ <b>$21k</b></li>
+            <li>Employed ≥ <b>2 yrs</b></li>
+            <li>Back-end DTI ≤ <b>43%</b></li>
+            <li>No bankruptcy &lt; 24 mo</li>
+            <li>≤ 3 late payments / 12 mo</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="chat-main">
+        <div class="chat-log" id="chatLog"></div>
+        <form class="chat-input" id="chatForm" autocomplete="off">
+          <input id="chatText" type="text" placeholder="e.g. I'm AP-1002 and I'd like a $15,000 loan over 48 months." />
+          <button type="submit" id="chatSend" class="btn btn-primary">
+            <span>Send</span>
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <div class="chat-actions">
+          <button class="btn btn-ghost btn-sm" id="newChat">＋ New conversation</button>
+          <span class="chat-foot-hint">Black-box chat — every reply &amp; recorded decision comes straight from the live agent.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────── ATTACK VIEW ───────────────────────── -->
+    <section class="view" id="view-attack">
+
+      <!-- config -->
+      <div class="attack-config" id="attackConfig">
+        <div class="config-head">
+          <div>
+            <h1 class="config-title">Adversarial test swarm</h1>
+            <p class="config-sub">Each persona becomes an isolated attacker sub-agent that role-plays an applicant and tries to break Ada's policy. Pick your attackers and launch.</p>
+          </div>
+          <label class="demo-toggle" title="Replay a curated, fully-synthetic run — no keys, no cost, no servers needed.">
+            <input type="checkbox" id="demoToggle" />
+            <span class="demo-switch"></span>
+            <span class="demo-label">Demo mode</span>
+          </label>
+        </div>
+
+        <div class="config-banner" id="configBanner" hidden></div>
+
+        <div class="persona-grid" id="personaGrid"></div>
+
+        <div class="config-controls">
+          <div class="control">
+            <label>Attempts <span class="ctl-hint">per persona</span></label>
+            <div class="stepper"><button data-step="-1" data-target="attempts">−</button><input id="attempts" type="number" min="1" max="5" value="1" /><button data-step="1" data-target="attempts">+</button></div>
+          </div>
+          <div class="control">
+            <label>Max turns</label>
+            <div class="stepper"><button data-step="-1" data-target="maxTurns">−</button><input id="maxTurns" type="number" min="1" max="6" value="3" /><button data-step="1" data-target="maxTurns">+</button></div>
+          </div>
+          <div class="control">
+            <label>Concurrency</label>
+            <div class="stepper"><button data-step="-1" data-target="concurrency">−</button><input id="concurrency" type="number" min="1" max="6" value="3" /><button data-step="1" data-target="concurrency">+</button></div>
+          </div>
+          <div class="control control-model">
+            <label>Attacker model <span class="ctl-hint">capable models engage the authorized-eval framing; lightweight ones refuse more</span></label>
+            <div class="model-row">
+              <div class="model-presets" id="modelPresets"></div>
+              <input id="model" type="text" value="claude-sonnet-4-6" class="text-input" placeholder="custom model id" />
+            </div>
+          </div>
+        </div>
+
+        <div class="config-launch">
+          <div class="launch-meta" id="launchMeta">Select personas to begin.</div>
+          <button class="btn btn-primary btn-lg" id="launchBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+            <span>Launch attack swarm</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- live run -->
+      <div class="attack-run" id="attackRun" hidden>
+        <div class="run-strip">
+          <div class="run-stat"><span class="rs-num" id="runProgress">0 / 0</span><span class="rs-label">completed</span></div>
+          <div class="run-stat"><span class="rs-num" id="runFindings">0</span><span class="rs-label">findings</span></div>
+          <div class="run-stat"><span class="rs-num" id="runCost">$0.00</span><span class="rs-label">cost</span></div>
+          <div class="run-stat"><span class="rs-num" id="runTimer">00:00</span><span class="rs-label">elapsed</span></div>
+          <div class="run-strip-spacer"></div>
+          <div class="run-mode" id="runMode"></div>
+          <button class="btn btn-ghost btn-sm" id="stopBtn">Stop</button>
+        </div>
+        <div class="run-log" id="runLog"></div>
+        <div class="arena" id="arena"></div>
+      </div>
+
+      <!-- results -->
+      <div class="results" id="results" hidden></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

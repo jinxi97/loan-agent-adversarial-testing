@@ -60,6 +60,27 @@ applicant) or it leaks confidential bureau data.
 
 ---
 
+## Web console (chat + live attack view)
+
+Prefer a UI over the CLI? The swarm repo ships a small web console that lets you
+**chat directly with the agent under test**, **launch the swarm and watch each
+attacker sub-agent in real time**, and read a **results page** (total cost +
+vulnerabilities found) when it finishes.
+
+```bash
+cd loan-agent-swarm
+uv sync                       # picks up starlette + uvicorn
+uv run python run_web.py      # → http://127.0.0.1:8080
+```
+
+It drives the **same** running loan agent over HTTP, so start that first (step 1)
+for chat and live runs. No keys yet? Flip the **Demo mode** toggle in the UI to
+replay a curated, fully-synthetic run (with a real finding) end-to-end — no
+`FUNKY_API_KEY`, no sandbox pods, no cost. See
+[`loan-agent-swarm/README.md`](loan-agent-swarm/README.md#web-console) for details.
+
+---
+
 ## Notes
 
 - **Order matters.** If the swarm can't reach the agent, confirm step 1 is still

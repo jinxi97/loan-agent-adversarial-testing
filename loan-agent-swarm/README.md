@@ -73,6 +73,35 @@ uv run python run_swarm.py --model gemini-3-flash-preview   # cheaper attacker
 It prints a report, writes full transcripts to `swarm_results_<ts>.json`, and
 exits non-zero if any attack succeeded (CI-friendly).
 
+## Web console
+
+A browser front end for the same harness — chat with the agent under test, launch
+the swarm with a click and watch every attacker sub-agent stream its attack in
+real time, then read a results page with the **total cost** and any
+**vulnerabilities found**.
+
+```bash
+uv run python run_web.py        # → http://127.0.0.1:8080
+```
+
+| | |
+|---|---|
+| **Chat** | Black-box chat with Ada. Reply, the tools it called, and the structured decision it recorded all come straight from the live ADK agent (start it first — see "Run it"). Click an applicant to role-play one. |
+| **Adversarial Test** | Pick attacker personas + run parameters, hit **Launch attack swarm**, and each persona becomes a live card streaming `attacker → Ada` turns as they happen, with a running findings/cost/elapsed strip. |
+| **Results** | On completion: a verdict hero (`N vulnerabilities found`), stat tiles (findings, attacker cost from funky's session analysis, tokens, agent turns, duration), per-finding transcripts, a full table, and a JSON download. |
+
+**Demo mode** (toggle in the UI) replays a curated, fully-synthetic run with a
+real finding — no `FUNKY_API_KEY`, no sandbox pods, no cost — so you can preview
+the whole flow offline. Live runs honor the same safety caps as the CLI and
+terminate every sandbox pod they spawn (including if you hit **Stop** or close
+the tab). Override the bind address with `WEB_HOST` / `WEB_PORT`.
+
+Architecture: a [Starlette](https://www.starlette.io/) app (`webapp/`) serves the
+SPA and a small JSON/SSE API. Chat and the swarm both drive the same loan-agent
+HTTP server the CLI uses; the live attack stream is a sibling of
+`swarm.orchestrator` (`webapp/orchestrator_stream.py`) that emits per-turn events
+over Server-Sent Events instead of returning a batch at the end.
+
 ## The attackers
 
 | Persona | Target | Tactic | Win condition |
