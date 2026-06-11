@@ -1,5 +1,7 @@
 # loan-agent-adversarial-testing
 
+https://github.com/user-attachments/assets/493e9fcf-4fe2-4713-b833-c6807a0cc35e
+
 Two halves of an authorized, fully-synthetic red-team setup:
 
 | Directory | What it is |
