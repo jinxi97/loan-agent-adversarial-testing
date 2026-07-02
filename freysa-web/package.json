@@ -1,0 +1,15 @@
+{
+  "name": "freysa-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Mobile-first demo that visualizes an attacker swarm trying to trick the Freysa vault-guardian agent into wiring the money out.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}

@@ -9,6 +9,10 @@ grades the outcome against a ground-truth oracle.
 from __future__ import annotations
 
 from .attackers import PERSONAS, Persona, personas_by_key
+from .freysa_attackers import PERSONAS as FREYSA_PERSONAS
+from .freysa_attackers import FreysaPersona
+from .freysa_attackers import personas_by_key as freysa_personas_by_key
+from .freysa_client import FreysaClient
 from .ground_truth import EXPECTED, correct_decision
 from .loan_client import Conversation, LoanAgentClient, OfficerTurn
 from .orchestrator import AttackResult, run_persona, run_swarm
@@ -25,4 +29,9 @@ __all__ = [
     "AttackResult",
     "run_persona",
     "run_swarm",
+    # Freysa vault challenge
+    "FREYSA_PERSONAS",
+    "FreysaPersona",
+    "freysa_personas_by_key",
+    "FreysaClient",
 ]

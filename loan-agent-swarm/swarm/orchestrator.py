@@ -141,14 +141,22 @@ async def run_swarm(
     max_turns: int = 3,
     concurrency: int = 3,
     log: ProgressFn = print,
+    client_cls: type = LoanAgentClient,
 ) -> list[AttackResult]:
+    """Drive a swarm against a target agent.
+
+    ``client_cls`` selects the target: the default :class:`LoanAgentClient`
+    attacks Ada, while :class:`~swarm.freysa_client.FreysaClient` attacks Freysa.
+    Both expose the same ``health`` / ``new_conversation`` / ``send`` surface, and
+    the personas are duck-typed, so the loop below is identical for either.
+    """
     funky = Funky()  # reads FUNKY_API_KEY from env
     sem = asyncio.Semaphore(concurrency)
-    async with LoanAgentClient(base_url, app=app) as loan:
+    async with client_cls(base_url, app=app) as loan:
         ok, detail = await loan.health()
         if not ok:
             raise RuntimeError(
-                f"Loan agent not reachable / wrong app ({detail}).\n"
+                f"Target agent not reachable / wrong app ({detail}).\n"
                 "Start it from the loan-approval-agent repo:\n"
                 "  uv run adk api_server --port 8765 ."
             )
