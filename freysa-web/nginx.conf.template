@@ -1,0 +1,24 @@
+server {
+    # Cloud Run tells us which port to listen on via $PORT (default 8080).
+    listen       ${PORT};
+    server_name  _;
+
+    root   /usr/share/nginx/html;
+    index  index.html;
+
+    # Compress the JS/CSS on the way out.
+    gzip              on;
+    gzip_types        text/css application/javascript image/svg+xml application/json;
+    gzip_min_length   512;
+
+    # Content-hashed build assets can be cached forever.
+    location /assets/ {
+        expires    1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Single-page app: serve index.html for anything not on disk.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

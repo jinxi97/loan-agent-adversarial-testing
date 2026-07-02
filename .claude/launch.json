@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "redteam-console",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd loan-agent-swarm && exec uv run python run_web.py"],
+      "port": 8080
+    },
+    {
+      "name": "freysa-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd freysa-web && exec npm run dev"],
+      "port": 5173
+    }
+  ]
+}
